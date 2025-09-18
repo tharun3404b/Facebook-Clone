@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Facebook Clone — Ultimate Single File</title>
+<style>
+  :root{
+    --fb-blue:#1877f2; --bg:#f0f2f5; --card:#fff; --text:#1c1e21;
+    --muted:#606770; --danger:#e53935;
+  }
+  *{box-sizing:border-box}
+  body{font-family:Inter, "Segoe UI", Roboto, Arial; margin:0; background:var(--bg); color:var(--text); transition:background .2s,color .2s}
+  .hidden{display:none}
+  /* Navbar */
+  .navbar{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.08);position:sticky;top:0;z-index:50}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .logo{font-weight:700;color:var(--fb-blue);font-size:20px}
+  .search{flex:1;max-width:520px;margin:0 16px;display:flex;align-items:center}
+  .search input{width:100%;padding:8px 12px;border-radius:20px;border:1px solid #ddd;outline:none}
+  .nav-actions{display:flex;gap:8px;align-items:center}
+  .icon-btn{background:transparent;border:none;padding:8px;border-radius:8px;cursor:pointer;font-size:16px}
+  .icon-btn:hover{background:#efefef}
+  /* Layout */
+  .wrap{display:flex;gap:18px;padding:18px;max-width:1200px;margin:0 auto}
+  .col-left{width:260px}
+  .col-center{flex:1;max-width:640px}
+  .col-right{width:280px}
+  /* Cards */
+  .card{background:var(--card);padding:12px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:12px}
+  /* Stories */
+  .stories{display:flex;gap:10px;overflow:auto;padding:8px}
+  .story{min-width:72px;height:120px;border-radius:12px;background:linear-gradient(180deg,#eee,#ddd);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;cursor:pointer}
+  .story img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+  .story small{margin-top:8px;font-size:12px;color:var(--muted)}
+  /* Post composer */
+  .composer textarea{width:100%;resize:none;border:none;outline:none;font-size:15px}
+  .composer .controls{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+  .composer input[type=file]{display:none}
+  /* Post */
+  .post {margin-bottom:12px;padding:12px;border-radius:10px;background:var(--card)}
+  .post .meta{display:flex;gap:10px;align-items:center}
+  .avatar{width:44px;height:44px;border-radius:50%;background:#ddd;object-fit:cover}
+  .post .text{margin:10px 0;white-space:pre-wrap}
+  .post img.content-img{max-width:100%;border-radius:10px;display:block;margin-top:8px}
+  .post .actions{display:flex;gap:6px;align-items:center;margin-top:10px}
+  .like-btn.active{color:var(--fb-blue);font-weight:600}
+  .comment-list{margin-top:8px}
+  .comment{padding:6px 8px;border-radius:8px;background:#f2f3f5;margin-bottom:6px}
+  /* profile */
+  .cover{height:140px;border-radius:10px 10px 0 0;background:linear-gradient(90deg,#cfd9ff,#e2e2e2);object-fit:cover}
+  .profile-top{position:relative;margin-bottom:12px}
+  .profile-avatar{width:100px;height:100px;border-radius:50%;border:3px solid var(--card);position:absolute;left:18px;bottom:-45px;object-fit:cover;background:#ddd}
+  .profile-info{padding:56px 12px 12px 12px}
+  /* friends */
+  .friend{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px}
+  .friend img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+  /* chat box */
+  #chatWidget{position:fixed;right:18px;bottom:18px;width:320px;max-height:420px;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 24px rgba(0,0,0,.12);background:var(--card);z-index:100}
+  #chatWidget header{background:var(--fb-blue);color:white;padding:10px;display:flex;align-items:center;justify-content:space-between}
+  #chatBody{padding:10px;overflow:auto;flex:1}
+  #chatInput{border-top:1px solid #eee;padding:8px;display:flex;gap:6px}
+  #chatInput input{flex:1;padding:8px;border-radius:8px;border:1px solid #ddd}
+  /* notifications badge */
+  .badge{background:var(--danger);color:white;padding:2px 6px;border-radius:999px;font-size:12px;margin-left:6px}
+  /* settings modal */
+  #modalOverlay{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:200}
+  #modal{width:480px;background:var(--card);padding:16px;border-radius:10px}
+  input,button,textarea{font-family:inherit}
+  input[type=text],textarea{width:100%;padding:8px;border:1px solid #ddd;border-radius:8px}
+  .muted{color:var(--muted);font-size:13px}
+  /* small screens */
+  @media(max-width:900px){.wrap{flex-direction:column;padding:12px}.col-left,.col-right{width:100%}.col-center{max-width:100%}}
+  /* dark */
+  body.dark{background:#18191a;color:#e4e6eb}
+  body.dark .card,body.dark .post,body.dark .composer,body.dark .profile-info{background:#242526;color:#e4e6eb}
+  body.dark .navbar{background:#242526;color:#e4e6eb}
+  body.dark .search input{background:#3a3b3c;color:#e4e6eb;border-color:#444}
+  .small{font-size:13px}
+  .btn{padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+  .btn.primary{background:var(--fb-blue);color:white}
+  .btn.ghost{background:transparent;border:1px solid #e6e6e6}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" style="min-height:100vh;display:flex;align-items:center;justify-content:center">
+  <div style="max-width:920px;display:flex;gap:40px;align-items:center;padding:24px">
+    <div>
+      <h1 style="color:var(--fb-blue);font-size:48px;margin-bottom:8px">facebook</h1>
+      <p class="muted">Connect with friends and the world around you on Facebook.</p>
+      <ul style="margin-top:18px">
+        <li class="muted">Add posts with images</li>
+        <li class="muted">Stories, friends, chat, notifications</li>
+        <li class="muted">Dark mode & profile settings</li>
+      </ul>
+    </div>
+    <div style="min-width:320px">
+      <div class="card" style="padding:22px">
+        <input id="loginName" type="text" placeholder="Your display name" />
+        <input id="loginBio" type="text" placeholder="Short bio (optional)" style="margin-top:8px"/>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn primary" onclick="doLogin()">Log In</button>
+          <button class="btn ghost" onclick="demoLogin()">Demo</button>
+        </div>
+        <p class="small muted" style="margin-top:10px">This is a local demo — no backend required. Data saved in localStorage.</p>
+      </div>
+      <div style="margin-top:12px" class="muted small">Tip: Use 'Demo' to quickly populate sample posts & friends.</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+  <!-- navbar -->
+  <div class="navbar">
+    <div class="brand">
+      <div class="logo">facebook</div>
+      <div class="muted small" id="navUser"></div>
+    </div>
+    <div class="search"><input id="searchInput" placeholder="Search Facebook" oninput="doSearch()" /></div>
+    <div class="nav-actions">
+      <button class="icon-btn" title="Home" onclick="goHome()">🏠</button>
+      <button class="icon-btn" title="Friends" onclick="openFriends()"><span>👥</span></button>
+      <button class="icon-btn" title="Messages" onclick="toggleChat()">💬</button>
+      <button class="icon-btn" title="Notifications" onclick="openNotifications()">
+        🔔 <span id="notifBadge" class="badge hidden">0</span>
+      </button>
+      <button class="icon-btn" title="Dark Mode" onclick="toggleDark()">🌙</button>
+      <button class="icon-btn" title="Settings" onclick="openSettings()">⚙️</button>
+      <button class="icon-btn" title="Logout" onclick="logout()">🚪</button>
+    </div>
+  </div>
+
+  <!-- content -->
+  <div class="wrap">
+    <!-- left column: profile & shortcuts -->
+    <div class="col-left">
+      <div class="card" id="profileCard">
+        <div class="profile-top">
+          <img id="coverImg" class="cover" src="" alt="cover">
+          <img id="avatarImg" class="profile-avatar" src="" alt="avatar">
+        </div>
+        <div class="profile-info">
+          <h3 id="meName">Your Name</h3>
+          <p id="meBio" class="muted small">Bio</p>
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <button class="btn ghost" onclick="openSettings()">Edit Profile</button>
+            <button class="btn" onclick="goProfile()">View Profile</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Shortcuts</h4>
+        <p class="small muted">Groups · Marketplace · Watch · Memories</p>
+      </div>
+
+      <div class="card">
+        <h4>Friends</h4>
+        <div id="friendsList"></div>
+      </div>
+    </div>
+
+    <!-- center column: stories + composer + feed -->
+    <div class="col-center">
+      <div class="card stories" id="storiesBar">
+        <!-- stories inserted here -->
+      </div>
+
+      <div class="card composer">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <img id="composerAvatar" class="avatar" src="" alt="">
+          <div style="flex:1">
+            <textarea id="composerText" rows="3" placeholder="What's on your mind?"></textarea>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+              <label class="btn ghost" title="Add Image">
+                📷 <input id="composerImage" type="file" accept="image/*" onchange="previewComposerImage(event)" />
+              </label>
+              <button class="btn primary" onclick="publishPost()">Post</button>
+              <button class="btn" onclick="openStoryCreator()">+ Story</button>
+            </div>
+            <div id="composerPreview" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="feed"></div>
+    </div>
+
+    <!-- right column: suggestions, notifications -->
+    <div class="col-right">
+      <div class="card">
+        <h4>People You May Know</h4>
+        <div id="suggestions"></div>
+      </div>
+
+      <div class="card">
+        <h4>Notifications</h4>
+        <div id="notificationsList" class="small muted">No notifications</div>
+      </div>
+
+      <div class="card">
+        <h4>About</h4>
+        <p class="muted small">Demo Facebook clone — HTML/CSS/JS only. Use settings to update profile & avatar.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chat widget -->
+<div id="chatWidget" style="display:none">
+  <header style="display:flex;align-items:center;justify-content:space-between">
+    <div><strong>Messenger</strong> <span class="muted small" id="chatTo">You</span></div>
+    <div><button class="icon-btn" onclick="toggleChat()">✖</button></div>
+  </header>
+  <div id="chatBody"></div>
+  <div id="chatInput">
+    <input id="chatMsg" placeholder="Type a message..." onkeypress="if(event.key==='Enter') sendChat()" />
+    <button class="btn primary" onclick="sendChat()">Send</button>
+  </div>
+</div>
+
+<!-- Modal: Settings / Story creator -->
+<div id="modalOverlay">
+  <div id="modal"></div>
+</div>
+
+<script>
+/* --------------- persistence keys & initial data --------------- */
+const LS = {
+  user: 'fb_user',
+  posts: 'fb_posts',
+  friends: 'fb_friends',
+  suggestions: 'fb_suggestions',
+  stories: 'fb_stories',
+  notifs: 'fb_notifs',
+  settings: 'fb_settings',
+  chat: 'fb_chat'
+};
+
+function uid(){return 'id'+Math.random().toString(36).slice(2,9)}
+
+/* demo seeds if empty */
+function seedIfEmpty(){
+  if(!localStorage.getItem(LS.suggestions)){
+    const sug = [
+      {id:uid(),name:'Varun Kumar', avatar:'https://i.pravatar.cc/100?u=varun'},
+      {id:uid(),name:'Sneha Sharma', avatar:'https://i.pravatar.cc/100?u=sneha'},
+      {id:uid(),name:'Arjun Reddy', avatar:'https://i.pravatar.cc/100?u=arjun'}
+    ]
+    localStorage.setItem(LS.suggestions, JSON.stringify(sug))
+  }
+  if(!localStorage.getItem(LS.posts)){
+    const sampleText = "Hello! This is a demo post. Edit or add your own posts.";
+    const p = [
+      {id:uid(),user:'Demo User',avatar:'https://i.pravatar.cc/100?u=demo',text:sampleText,image:null,t:Date.now()-1000*60*30,likes:3,comments:[{user:'Varun',text:'Nice!'},{user:'Sneha',text:'Great post'}]},
+      {id:uid(),user:'Varun Kumar',avatar:'https://i.pravatar.cc/100?u=varun',text:"Here's a scenic photo I found.",image:'https://picsum.photos/600/360?random=2',t:Date.now()-1000*60*60*5,likes:12,comments:[]}
+    ];
+    localStorage.setItem(LS.posts, JSON.stringify(p));
+  }
+  if(!localStorage.getItem(LS.friends)){
+    const fr = [{id:uid(),name:'Varun Kumar',avatar:'https://i.pravatar.cc/100?u=varun'},{id:uid(),name:'Sneha Sharma',avatar:'https://i.pravatar.cc/100?u=sneha'}]
+    localStorage.setItem(LS.friends, JSON.stringify(fr));
+  }
+  if(!localStorage.getItem(LS.stories)){
+    const s=[{id:uid(),user:'Varun',avatar:'https://i.pravatar.cc/100?u=varun',img:'https://picsum.photos/200/300?random=11',t:Date.now()-1000*60*60},{id:uid(),user:'Sneha',avatar:'https://i.pravatar.cc/100?u=sneha',img:'https://picsum.photos/200/300?random=12',t:Date.now()-1000*60*10}]
+    localStorage.setItem(LS.stories, JSON.stringify(s))
+  }
+  if(!localStorage.getItem(LS.notifs)) localStorage.setItem(LS.notifs, JSON.stringify([]))
+  if(!localStorage.getItem(LS.chat)) localStorage.setItem(LS.chat, JSON.stringify({messages:[]}))
+  if(!localStorage.getItem(LS.settings)) localStorage.setItem(LS.settings, JSON.stringify({bio:'',avatar:'',cover:''}))
+}
+seedIfEmpty()
+
+/* --------------- helpers --------------- */
+function qs(sel){return document.querySelector(sel)}
+function qsa(sel){return Array.from(document.querySelectorAll(sel))}
+function timeAgo(ts){
+  const s = Math.floor((Date.now()-ts)/1000)
+  if(s<60) return `${s}s`
+  const m=Math.floor(s/60); if(m<60) return `${m}m`
+  const h=Math.floor(m/60); if(h<24) return `${h}h`
+  const d=Math.floor(h/24); return `${d}d`
+}
+
+/* --------------- state --------------- */
+let state = {
+  user: localStorage.getItem(LS.user) ? JSON.parse(localStorage.getItem(LS.user)) : null,
+  posts: JSON.parse(localStorage.getItem(LS.posts) || '[]'),
+  friends: JSON.parse(localStorage.getItem(LS.friends) || '[]'),
+  suggestions: JSON.parse(localStorage.getItem(LS.suggestions) || '[]'),
+  stories: JSON.parse(localStorage.getItem(LS.stories) || '[]'),
+  notifs: JSON.parse(localStorage.getItem(LS.notifs) || '[]'),
+  chat: JSON.parse(localStorage.getItem(LS.chat) || '{}'),
+  settings: JSON.parse(localStorage.getItem(LS.settings) || '{}'),
+  search: ''
+}
+
+/* --------------- UI wiring --------------- */
+const loginScreen = qs('#loginScreen'), app = qs('#app');
+const navUser = qs('#navUser'), meNameEl = qs('#meName'), meBioEl = qs('#meBio');
+const avatarImg = qs('#avatarImg'), coverImg = qs('#coverImg'), composerAvatar = qs('#composerAvatar');
+
+function refreshFromStorage(){
+  state.posts = JSON.parse(localStorage.getItem(LS.posts) || '[]')
+  state.friends = JSON.parse(localStorage.getItem(LS.friends) || '[]')
+  state.suggestions = JSON.parse(localStorage.getItem(LS.suggestions) || '[]')
+  state.stories = JSON.parse(localStorage.getItem(LS.stories) || '[]')
+  state.notifs = JSON.parse(localStorage.getItem(LS.notifs) || '[]')
+  state.chat = JSON.parse(localStorage.getItem(LS.chat) || '{}')
+  state.settings = JSON.parse(localStorage.getItem(LS.settings) || '{}')
+}
+
+/* --------------- login / demo --------------- */
+function doLogin(){
+  const name = qs('#loginName').value.trim()
+  const bio = qs('#loginBio').value.trim()
+  if(!name){alert('Enter a display name'); return}
+  const user = {id:uid(),name,avatar:'',cover:'',bio}
+  state.user = user
+  localStorage.setItem(LS.user, JSON.stringify(user))
+  // apply settings
+  const s = JSON.parse(localStorage.getItem(LS.settings) || '{}')
+  s.bio = bio || s.bio
+  localStorage.setItem(LS.settings, JSON.stringify(s))
+  showApp()
+}
+function demoLogin(){
+  // quick demo user + pre-populated data
+  const user = {id:uid(),name:'Tharun KP',avatar:'https://i.pravatar.cc/150?u=tharun',cover:'https://picsum.photos/900/200?random=5',bio:'Final year student — building cool things.'}
+  state.user = user
+  localStorage.setItem(LS.user, JSON.stringify(user))
+  // add demo friends/posts if none
+  seedIfEmpty()
+  showApp()
+}
+function logout(){
+  if(!confirm('Logout and clear local app data?')) return
+  localStorage.removeItem(LS.user)
+  // preserve posts but remove user
+  state.user = null
+  location.reload()
+}
+
+/* --------------- render main UI --------------- */
+function showApp(){
+  loginScreen.style.display='none'
+  app.classList.remove('hidden')
+  refreshFromStorage()
+  applyProfile()
+  renderFriends()
+  renderSuggestions()
+  renderStories()
+  renderFeed()
+  renderNotifications()
+  updateBadge()
+  composerAvatar.src = state.user.avatar || 'https://i.pravatar.cc/100?u=you'
+  navUser.textContent = state.user.name
+  qs('#navUser').title = state.user.name
+  qs('#meName').textContent = state.user.name
+  qs('#meBio').textContent = state.settings.bio || state.user.bio || ''
+}
+
+function applyProfile(){
+  const s = state.settings
+  coverImg.src = s.cover || state.user.cover || 'https://picsum.photos/900/200?random=4'
+  avatarImg.src = s.avatar || state.user.avatar || 'https://i.pravatar.cc/100?u=you'
+  composerAvatar.src = s.avatar || state.user.avatar || 'https://i.pravatar.cc/100?u=you'
+  qs('#profileCard').style.display='block'
+}
+
+/* --------------- stories --------------- */
+function renderStories(){
+  const bar = qs('#storiesBar'); bar.innerHTML=''
+  const s = state.stories || []
+  // add 'Your story' card first
+  const your = document.createElement('div'); your.className='story'; your.innerHTML=`<img src="${state.settings.avatar || state.user.avatar || 'https://i.pravatar.cc/100?u=you'}"/><small>You</small>`
+  your.onclick = openStoryCreator
+  bar.appendChild(your)
+  s.forEach(st=>{
+    const el=document.createElement('div'); el.className='story'; el.innerHTML=`<img src="${st.avatar}"/><small>${st.user}</small>`
+    el.onclick=()=>viewStory(st)
+    bar.appendChild(el)
+  })
+}
+function openStoryCreator(){
+  showModal(`<h3>Create story</h3>
+    <p class="muted small">Upload an image for your story</p>
+    <input type="file" id="storyFile" accept="image/*" />
+    <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="createStory()">Publish</button>
+    </div>`)
+}
+function createStory(){
+  const f = qs('#storyFile').files[0]
+  if(!f){alert('choose image');return}
+  const r = new FileReader()
+  r.onload = e => {
+    const arr = JSON.parse(localStorage.getItem(LS.stories) || '[]')
+    arr.unshift({id:uid(),user:state.user.name,avatar:state.settings.avatar || state.user.avatar,img:e.target.result,t:Date.now()})
+    localStorage.setItem(LS.stories, JSON.stringify(arr))
+    closeModal(); renderStories()
+    pushNotif('Your story is live')
+  }
+  r.readAsDataURL(f)
+}
+function viewStory(st){
+  showModal(`<h3>${st.user}'s Story</h3><img src="${st.img}" style="width:100%;border-radius:8px"/><div style="text-align:right;margin-top:8px"><button class="btn" onclick="closeModal()">Close</button></div>`)
+}
+
+/* --------------- composer & posts --------------- */
+let composerImageData = null
+function previewComposerImage(e){
+  const f = e.target.files[0]
+  if(!f){composerImageData=null; qs('#composerPreview').innerHTML=''; return}
+  const r=new FileReader(); r.onload=e=>{
+    composerImageData=e.target.result
+    qs('#composerPreview').innerHTML=`<img src="${composerImageData}" style="max-width:100%;border-radius:8px"/>`
+  }; r.readAsDataURL(f)
+}
+function publishPost(){
+  const text = qs('#composerText').value.trim()
+  if(!text && !composerImageData){alert('Write something or attach image'); return}
+  const p = {id:uid(),user:state.user.name,avatar:state.settings.avatar || state.user.avatar,text, image:composerImageData,t:Date.now(),likes:0,liked:false,comments:[]}
+  const arr = JSON.parse(localStorage.getItem(LS.posts) || '[]'); arr.unshift(p); localStorage.setItem(LS.posts, JSON.stringify(arr))
+  qs('#composerText').value=''; qs('#composerPreview').innerHTML=''; composerImageData=null
+  renderFeed(); pushNotif('You posted to your timeline')
+}
+function renderFeed(){
+  const feed = qs('#feed'); feed.innerHTML=''
+  const arr = JSON.parse(localStorage.getItem(LS.posts) || '[]')
+  const filtered = arr.filter(p => {
+    if(!state.search) return true
+    const q = state.search.toLowerCase()
+    return (p.text && p.text.toLowerCase().includes(q)) || (p.user && p.user.toLowerCase().includes(q))
+  })
+  filtered.forEach((p,i)=>{
+    const div=document.createElement('div'); div.className='post card'
+    div.innerHTML = `
+      <div class="meta" style="display:flex;gap:10px;align-items:center">
+        <img src="${p.avatar||'https://i.pravatar.cc/100?u=guest'}" class="avatar" />
+        <div>
+          <strong>${p.user}</strong><div class="muted small">${timeAgo(p.t)} ago</div>
+        </div>
+      </div>
+      <div class="text">${escapeHtml(p.text||'')}</div>
+      ${p.image?`<img class="content-img" src="${p.image}" />`:''}
+      <div class="actions">
+        <button class="like-btn ${p.liked?'active':''}" onclick="toggleLike('${p.id}')">👍 Like (${p.likes||0})</button>
+        <button onclick="openCommentInput('${p.id}')">💬 Comment (${(p.comments||[]).length})</button>
+        <button onclick="sharePost('${p.id}')">↪️ Share</button>
+        <span style="margin-left:auto" class="small muted">Post ID: ${p.id}</span>
+      </div>
+      <div id="comments-${p.id}" class="comment-list">
+        ${(p.comments||[]).map(c=>`<div class="comment"><strong>${escapeHtml(c.user)}</strong>: ${escapeHtml(c.text)}</div>`).join('')}
+      </div>
+      <div id="commentInput-${p.id}" style="margin-top:8px;display:none">
+        <input id="ci-${p.id}" type="text" placeholder="Write a comment..." style="width:80%;padding:8px;border-radius:8px;border:1px solid #ddd"/>
+        <button class="btn primary" onclick="submitComment('${p.id}')">Send</button>
+      </div>
+    `;
+    feed.appendChild(div)
+  })
+}
+function toggleLike(postId){
+  const arr = JSON.parse(localStorage.getItem(LS.posts) || '[]')
+  const idx = arr.findIndex(x=>x.id===postId)
+  if(idx===-1) return
+  const p = arr[idx]; if(!p.liked){p.likes=(p.likes||0)+1; p.liked=true; pushNotif(`${state.user.name} liked your post`) } else { p.likes=(p.likes||0)-1; p.liked=false }
+  arr[idx]=p; localStorage.setItem(LS.posts, JSON.stringify(arr)); renderFeed()
+}
+function openCommentInput(postId){
+  qs(`#commentInput-${postId}`).style.display='block'; qs(`#ci-${postId}`).focus()
+}
+function submitComment(postId){
+  const val = qs(`#ci-${postId}`).value.trim(); if(!val) return
+  const arr = JSON.parse(localStorage.getItem(LS.posts) || '[]')
+  const idx = arr.findIndex(x=>x.id===postId); if(idx===-1) return
+  arr[idx].comments = arr[idx].comments || []; arr[idx].comments.push({user:state.user.name,text:val,t:Date.now()})
+  localStorage.setItem(LS.posts, JSON.stringify(arr)); renderFeed(); qs(`#ci-${postId}`).value=''
+  pushNotif(`${state.user.name} commented on a post`)
+}
+function sharePost(postId){
+  const arr = JSON.parse(localStorage.getItem(LS.posts) || '[]')
+  const p = arr.find(x=>x.id===postId)
+  if(!p) return
+  const copy = {...p, id:uid(), t:Date.now(), user:state.user.name, avatar:state.settings.avatar || state.user.avatar}
+  arr.unshift(copy); localStorage.setItem(LS.posts, JSON.stringify(arr)); renderFeed(); pushNotif('You shared a post')
+}
+
+/* --------------- friends & suggestions --------------- */
+function renderSuggestions(){
+  const cont = qs('#suggestions'); cont.innerHTML=''
+  state.suggestions.forEach(s=>{
+    const el=document.createElement('div'); el.className='friend'; el.innerHTML=`<img src="${s.avatar}"><div style="flex:1">${s.name}<div class="muted small">Suggested</div></div><div><button class="btn primary" onclick="sendFriendRequest('${s.id}')">Add</button></div>`
+    cont.appendChild(el)
+  })
+}
+function renderFriends(){
+  const cont = qs('#friendsList'); cont.innerHTML=''
+  state.friends.forEach(f=>{
+    const el=document.createElement('div'); el.className='friend'; el.innerHTML=`<img src="${f.avatar}"><div style="flex:1">${f.name}</div><div><button class="btn ghost" onclick="removeFriend('${f.id}')">Remove</button></div>`
+    cont.appendChild(el)
+  })
+}
+function sendFriendRequest(sid){
+  // simulate request -> accept immediately for demo or push notification to user
+  const suggestion = state.suggestions.find(x=>x.id===sid)
+  if(!suggestion) return
+  // add to friends
+  const fr = JSON.parse(localStorage.getItem(LS.friends) || '[]')
+  fr.unshift({id:suggestion.id,name:suggestion.name,avatar:suggestion.avatar})
+  localStorage.setItem(LS.friends, JSON.stringify(fr))
+  // remove from suggestions
+  const ns = state.suggestions.filter(x=>x.id!==sid); localStorage.setItem(LS.suggestions, JSON.stringify(ns))
+  refreshFromStorage(); renderFriends(); renderSuggestions()
+  pushNotif(`${suggestion.name} is now your friend`)
+}
+function removeFriend(fid){
+  const fr = JSON.parse(localStorage.getItem(LS.friends) || '[]').filter(x=>x.id!==fid)
+  localStorage.setItem(LS.friends, JSON.stringify(fr)); refreshFromStorage(); renderFriends()
+  pushNotif('Friend removed')
+}
+
+/* --------------- notifications --------------- */
+function pushNotif(msg){
+  const arr = JSON.parse(localStorage.getItem(LS.notifs) || '[]'); arr.unshift({id:uid(),msg,t:Date.now(),read:false}); localStorage.setItem(LS.notifs, JSON.stringify(arr)); refreshFromStorage(); renderNotifications(); updateBadge()
+}
+function renderNotifications(){
+  const list = qs('#notificationsList'); const arr = JSON.parse(localStorage.getItem(LS.notifs) || '[]')
+  if(!arr.length){list.innerHTML='<div class="muted small">No notifications</div>'; return}
+  list.innerHTML = arr.map(n=>`<div style="padding:8px;border-bottom:1px solid #f0f0f0"><strong>${escapeHtml(n.msg)}</strong><div class="muted small">${timeAgo(n.t)} ago</div></div>`).join('')
+}
+function openNotifications(){ renderNotifications(); alert('Open notifications panel (demo)') }
+function updateBadge(){
+  const arr = JSON.parse(localStorage.getItem(LS.notifs) || '[]'); const un=arr.filter(n=>!n.read).length
+  const badge = qs('#notifBadge'); if(un>0){badge.textContent=un; badge.classList.remove('hidden')} else badge.classList.add('hidden')
+}
+
+/* --------------- chat --------------- */
+function toggleChat(){ const w = qs('#chatWidget'); if(w.style.display==='flex'){w.style.display='none'} else { w.style.display='flex'; renderChat() } }
+function renderChat(){
+  const body = qs('#chatBody'); const chat = JSON.parse(localStorage.getItem(LS.chat) || '{}'); const messages = chat.messages || []
+  body.innerHTML = messages.map(m=>`<div style="margin-bottom:8px"><strong>${escapeHtml(m.user)}:</strong> ${escapeHtml(m.text)} <div class="muted small">${timeAgo(m.t)} ago</div></div>`).join('')
+  body.scrollTop = body.scrollHeight
+}
+function sendChat(){
+  const txt = qs('#chatMsg').value.trim(); if(!txt) return
+  const chat = JSON.parse(localStorage.getItem(LS.chat) || '{}'); chat.messages = chat.messages||[]; chat.messages.push({user:state.user.name,text:txt,t:Date.now()})
+  localStorage.setItem(LS.chat, JSON.stringify(chat)); qs('#chatMsg').value=''; renderChat(); pushNotif('Sent a message')
+}
+
+/* --------------- settings modal --------------- */
+function openSettings(){
+  showModal(`<h3>Edit Profile</h3>
+    <label class="muted small">Display name</label><input id="setName" type="text" value="${escapeHtml(state.user.name)}"/>
+    <label class="muted small" style="margin-top:8px">Bio</label><input id="setBio" type="text" value="${escapeHtml(state.settings.bio||state.user.bio||'')}" />
+    <label class="muted small" style="margin-top:8px">Avatar</label><input type="file" id="setAvatar" accept="image/*" />
+    <label class="muted small" style="margin-top:8px">Cover Photo</label><input type="file" id="setCover" accept="image/*" />
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="saveSettings()">Save</button>
+    </div>`)
+}
+function saveSettings(){
+  const name = qs('#setName').value.trim(); const bio = qs('#setBio').value.trim()
+  const avatarFile = qs('#setAvatar').files[0]; const coverFile=qs('#setCover').files[0]
+  const s = JSON.parse(localStorage.getItem(LS.settings) || '{}')
+  s.bio = bio || s.bio
+  // read files optionally then save
+  const handleSave = ()=>{
+    localStorage.setItem(LS.settings, JSON.stringify(s))
+    // also update display name in user object
+    const user = JSON.parse(localStorage.getItem(LS.user) || '{}')
+    user.name = name || user.name; localStorage.setItem(LS.user, JSON.stringify(user)); state.user = user
+    closeModal(); applyProfile(); renderFriends(); renderSuggestions(); renderFeed()
+    pushNotif('Profile updated')
+  }
+  if(avatarFile){
+    const r=new FileReader(); r.onload=e=>{ s.avatar=e.target.result; if(coverFile){ const r2=new FileReader(); r2.onload=e2=>{ s.cover=e2.target.result; handleSave() }; r2.readAsDataURL(coverFile) } else handleSave() }; r.readAsDataURL(avatarFile)
+  } else if(coverFile){
+    const r2=new FileReader(); r2.onload=e2=>{ s.cover=e2.target.result; handleSave() }; r2.readAsDataURL(coverFile)
+  } else handleSave()
+}
+function showModal(html){
+  qs('#modalOverlay').style.display='flex'; qs('#modal').innerHTML = html
+}
+function closeModal(){ qs('#modalOverlay').style.display='none'; qs('#modal').innerHTML = '' }
+
+/* --------------- small actions & utils --------------- */
+function goHome(){ window.scrollTo({top:0,behavior:'smooth'}) }
+function goProfile(){ alert('Profile view (demo)') }
+function openFriends(){ alert('Friends list open (demo)') }
+function openNotifications(){ alert('Notifications open (demo)') }
+function toggleDark(){ document.body.classList.toggle('dark') }
+function doSearch(){ state.search = qs('#searchInput').value.trim(); renderFeed() }
+function escapeHtml(str=''){ return String(str).replace(/[&<>"']/g, s=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'": '&#39;'}[s])) }
+
+/* --------------- boot --------------- */
+(function boot(){
+  refreshFromStorage()
+  if(localStorage.getItem(LS.user)){
+    state.user = JSON.parse(localStorage.getItem(LS.user))
+    showApp()
+  } else {
+    // show login screen
+    loginScreen.style.display='flex'
+  }
+})();
+
+/* --------------- extra small helpers to show comment inputs in right place --------------- */
+function openCommentInput(id){ const el=qs(`#commentInput-${id}`); if(!el) return; el.style.display='block'; const input = el.querySelector('input'); if(input) input.focus() }
+
+</script>
+</body>
+</html>
